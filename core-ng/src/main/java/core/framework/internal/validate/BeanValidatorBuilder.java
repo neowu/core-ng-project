@@ -265,7 +265,6 @@ public class BeanValidatorBuilder {
     private boolean beanClass(Class<?> fieldClass) {
         if (fieldClass.getPackageName().startsWith("java")) return false;   // ignore all java built in class
         if (fieldClass.isEnum()) return false;
-        if ("org.bson.types.ObjectId".equals(fieldClass.getCanonicalName())) return false; // not depends on mongo jar if application doesn't include mongo driver
         return true;
     }
 }

@@ -56,7 +56,6 @@ public final class WarningContext {
             case "db" -> new PerformanceWarning("db", 2000, Duration.ofSeconds(5).toNanos(), 2_000, 10_000, 10_000, -1, -1);
             case "redis" -> new PerformanceWarning("redis", 2000, Duration.ofMillis(500).toNanos(), 1_000, 10_000, 10_000, -1, -1);
             case "elasticsearch" -> new PerformanceWarning("elasticsearch", 2000, Duration.ofSeconds(5).toNanos(), 2_000, 10_000, 10_000, -1, -1);
-            case "mongo" -> new PerformanceWarning("mongo", 2000, Duration.ofSeconds(5).toNanos(), 2_000, 10_000, 10_000, -1, -1);
             case "cache" -> new PerformanceWarning("cache", 1000, Duration.ofSeconds(1).toNanos(), 1_000, 1_000, -1, 500_000, 2_000_000);
             case "http" -> new PerformanceWarning("http", 200, Duration.ofSeconds(10).toNanos(), -1, -1, -1, 1_000_000, 10_000_000);
             default -> null;

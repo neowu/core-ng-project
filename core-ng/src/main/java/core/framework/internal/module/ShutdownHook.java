@@ -24,7 +24,7 @@ public final class ShutdownHook implements Runnable {
     public static final int STAGE_3 = 3;    // await internal executors to stop
     public static final int STAGE_4 = 4;    // after no any task running, shutdown kafka producer
     public static final int STAGE_5 = 5;    // release all application defined shutdown hook
-    public static final int STAGE_6 = 6;    // release all resources without dependencies, e.g. db / redis / mongo / search
+    public static final int STAGE_6 = 6;    // release all resources without dependencies, e.g. db / redis / search
     public static final int STAGE_7 = 7;    // shutdown kafka log appender, give more time try to forward all logs
     public static final int STAGE_8 = 8;    // finally, stop the http server, to make sure it responds to incoming requests during shutdown
     public final long shutdownTimeoutInNano;

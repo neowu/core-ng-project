@@ -4,6 +4,8 @@
 
 * controller: internal sys controllers (/_sys/) only allow loopback remoteIP without X-Forwarded-For/Forwarded/X-Real-IP headers !!!
   > site local ip is not trusted, LB/ingress may connect from private ip, only access via kubectl port-forward or on same host
+* mongo: removed mongo support
+  > move to our new tech stack in AI era
 
 ### 9.6.6 (11/02/26 - 11/05/26)
 
