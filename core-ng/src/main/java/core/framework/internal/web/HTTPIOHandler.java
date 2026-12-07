@@ -9,12 +9,16 @@ import io.undertow.server.handlers.form.FormEncodedDataDefinition;
 import io.undertow.server.handlers.form.FormParserFactory;
 import io.undertow.server.handlers.form.MultiPartParserDefinition;
 import io.undertow.util.HeaderMap;
+import io.undertow.util.Headers;
 import io.undertow.util.HttpString;
 import io.undertow.util.Methods;
+import io.undertow.util.Protocols;
 import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.xnio.channels.StreamSourceChannel;
+
+import java.io.IOException;
 
 import static java.nio.charset.StandardCharsets.UTF_8;
 
@@ -75,7 +79,7 @@ public class HTTPIOHandler implements HttpHandler {
         if (hasBody(contentLength, exchange.getRequestMethod())) {    // parse body early, not process until body is read (e.g. for chunked), to save one blocking thread during read
             FormDataParser parser = formParserFactory.createParser(exchange);   // no need to close, refer to io.undertow.server.handlers.form.MultiPartParserDefinition.create, it closes on ExchangeCompletionListener
             if (parser != null) {
-                parser.parse(httpHandler);
+                parseForm(exchange, parser);
                 return;
             }
 
@@ -109,6 +113,30 @@ public class HTTPIOHandler implements HttpHandler {
             return false;
         }
         return true;
+    }
+
+    private void parseForm(HttpServerExchange exchange, FormDataParser parser) throws Exception {
+        if (h2Multipart(exchange)) {
+            exchange.dispatch(ex -> parseBlocking(ex, parser));
+        } else {
+            parser.parse(httpHandler);
+        }
+    }
+
+    // with h2, undertow non-blocking multipart parser busy loops while waiting for data, each loop submits task to worker (creates virtual thread) and allocates direct buffer
+    // refer to io.undertow.server.handlers.form.MultiPartParserDefinition.MultiPartUploadHandler.NonBlockingParseTask,
+    //      io.undertow.server.protocol.framed.AbstractFramedStreamSourceChannel.resumeReadsInternal, which invokes read listener regardless whether data is available
+    boolean h2Multipart(HttpServerExchange exchange) {
+        if (!Protocols.HTTP_2_0.equals(exchange.getProtocol())) return false;
+        String contentType = exchange.getRequestHeaders().getFirst(Headers.CONTENT_TYPE);
+        return contentType != null && contentType.startsWith(MultiPartParserDefinition.MULTIPART_FORM_DATA);
+    }
+
+    // runs in worker thread, io errors are handled by undertow, refer to io.undertow.server.Connectors.executeRootHandler
+    private void parseBlocking(HttpServerExchange exchange, FormDataParser parser) throws IOException {
+        exchange.startBlocking();
+        parser.parseBlocking();
+        httpHandler.handleRequest(exchange);
     }
 
     boolean hasBody(long contentLength, HttpString method) {

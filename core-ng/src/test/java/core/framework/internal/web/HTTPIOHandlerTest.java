@@ -1,7 +1,10 @@
 package core.framework.internal.web;
 
 import io.undertow.server.HttpServerExchange;
+import io.undertow.util.HeaderMap;
+import io.undertow.util.Headers;
 import io.undertow.util.Methods;
+import io.undertow.util.Protocols;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -43,5 +46,22 @@ class HTTPIOHandlerTest {
         assertThat(handler.checkContentLength(1001, exchange)).isFalse();
         verify(exchange).setStatusCode(413);
         verify(exchange).endExchange();
+    }
+
+    @Test
+    void h2Multipart() {
+        when(exchange.getProtocol()).thenReturn(Protocols.HTTP_1_1);
+        assertThat(handler.h2Multipart(exchange)).isFalse();
+
+        var headers = new HeaderMap();
+        when(exchange.getProtocol()).thenReturn(Protocols.HTTP_2_0);
+        when(exchange.getRequestHeaders()).thenReturn(headers);
+        assertThat(handler.h2Multipart(exchange)).isFalse();
+
+        headers.put(Headers.CONTENT_TYPE, "application/x-www-form-urlencoded");
+        assertThat(handler.h2Multipart(exchange)).isFalse();
+
+        headers.put(Headers.CONTENT_TYPE, "multipart/form-data; boundary=----boundary");
+        assertThat(handler.h2Multipart(exchange)).isTrue();
     }
 }

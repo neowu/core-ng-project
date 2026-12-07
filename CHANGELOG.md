@@ -1,5 +1,10 @@
 ## Change log
 
+### 9.6.8 (12/7/26 - )
+
+* http: fix h2 multipart upload creates excessive virtual threads and causes direct memory OOM, parse h2 multipart with blocking read
+  > undertow non-blocking multipart parser busy loops with h2 while waiting for data, refer to https://github.com/neowu/core-ng-project/issues/79
+
 ### 9.6.7 (11/18/26 - 11/27/26)
 
 * controller: internal sys controllers (/_sys/) only allow loopback remoteIP without X-Forwarded-For/Forwarded/X-Real-IP headers !!!

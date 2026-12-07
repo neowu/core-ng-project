@@ -1,6 +1,6 @@
 subprojects {
     group = "core.framework"
-    version = "9.6.7"
+    version = "9.6.8"
     repositories {
         maven {
             url = uri("https://neowu.github.io/maven-repo/")
