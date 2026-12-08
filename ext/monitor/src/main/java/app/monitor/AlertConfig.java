@@ -33,10 +33,6 @@ public class AlertConfig {
     @Property(name = "notifications")
     public List<Notification> notifications = List.of();
 
-    @NotNull
-    @Property(name = "kibanaURL")
-    public String kibanaURL;
-
     public static class Matcher {
         @NotNull
         @Property(name = "apps")

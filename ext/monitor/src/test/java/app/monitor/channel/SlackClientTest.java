@@ -61,13 +61,12 @@ class SlackClientTest {
         alert.severity = Severity.WARN;
         alert.errorCode = "ERROR_CODE";
         alert.kibanaIndex = "action";
-        alert.kibanaURL = "http://kibana:5601";
         alert.errorMessage = "message";
         alert.site = "site";
 
         assertThat(client.message(alert, 10)).isEqualTo("""
                 *[10]* WARN: *site / website*
-                _id: <http://kibana:5601/app/kibana#/doc/action-pattern/action-*?id=id&_g=()|id>
+            _id: id
                 error_code: *ERROR_CODE*
                 message: message
                 """);
@@ -76,7 +75,7 @@ class SlackClientTest {
         assertThat(client.message(alert, 0)).isEqualTo("""
                 WARN: *site / website*
                 host: host
-                _id: <http://kibana:5601/app/kibana#/doc/action-pattern/action-*?id=id&_g=()|id>
+            _id: id
                 error_code: *ERROR_CODE*
                 message: message
                 """);
@@ -86,7 +85,7 @@ class SlackClientTest {
 
         assertThat(client.message(alert, 0)).isEqualTo("""
                 WARN: *site / website*
-                _id: <http://kibana:5601/app/kibana#/doc/action-pattern/action-*?id=id&_g=()|id>
+            _id: id
                 action: action
                 error_code: *ERROR_CODE*
                 message: message

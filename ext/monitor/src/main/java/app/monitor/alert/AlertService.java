@@ -17,7 +17,6 @@ import java.util.concurrent.locks.ReentrantLock;
 public class AlertService {
     private final Map<String, AlertStat> stats = new LRUMap<>(1000);
     private final ReentrantLock lock = new ReentrantLock();
-    private final String kibanaURL;
     private final Matchers ignoredErrors;
     private final Matchers criticalErrors;
     private final int timespanInMinutes;
@@ -28,7 +27,6 @@ public class AlertService {
 
     public AlertService(AlertConfig config) {
         site = config.site;
-        kibanaURL = config.kibanaURL;
         ignoredErrors = new Matchers(config.ignoreErrors);
         criticalErrors = new Matchers(config.criticalErrors);
         notifications = config.notifications.stream()
@@ -40,7 +38,6 @@ public class AlertService {
     public void process(Alert alert) {
         Result result = check(alert);
         if (result.notify) {
-            alert.kibanaURL = kibanaURL;
             alert.site = site;
             notify(alert, result);
         }

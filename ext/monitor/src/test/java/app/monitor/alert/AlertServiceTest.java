@@ -33,7 +33,6 @@ class AlertServiceTest {
         config.criticalErrors = List.of(matcher(null, List.of("CRITICAL_ERROR", "SLOW_SQL"), Severity.ERROR, null));
         config.site = "site";
         config.timespanInHours = 4;
-        config.kibanaURL = "http://kibana:5601";
 
         config.notifications = List.of(notification("actionWarnChannel", null, null, Severity.WARN, List.of("trace", "stat")),
             notification("actionErrorChannel", null, null, Severity.ERROR, List.of("trace", "stat")),
