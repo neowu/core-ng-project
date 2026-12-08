@@ -65,31 +65,31 @@ class SlackClientTest {
         alert.site = "site";
 
         assertThat(client.message(alert, 10)).isEqualTo("""
-                *[10]* WARN: *site / website*
+            *[10]* WARN: *site / website*
             _id: id
-                error_code: *ERROR_CODE*
-                message: message
-                """);
+            error_code: *ERROR_CODE*
+            message: message
+            """);
 
         alert.host = "host";
         assertThat(client.message(alert, 0)).isEqualTo("""
-                WARN: *site / website*
-                host: host
+            WARN: *site / website*
+            host: host
             _id: id
-                error_code: *ERROR_CODE*
-                message: message
-                """);
+            error_code: *ERROR_CODE*
+            message: message
+            """);
 
         alert.action = "action";
         alert.host = null;
 
         assertThat(client.message(alert, 0)).isEqualTo("""
-                WARN: *site / website*
+            WARN: *site / website*
             _id: id
-                action: action
-                error_code: *ERROR_CODE*
-                message: message
-                """);
+            action: action
+            error_code: *ERROR_CODE*
+            message: message
+            """);
     }
 
     @Test
